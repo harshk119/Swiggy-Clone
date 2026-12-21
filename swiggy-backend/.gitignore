@@ -13,6 +13,13 @@ target/
 .springBeans
 .sts4-cache
 
+### Environment Variables ###
+.env
+.env.*
+!.env.example
+.run/
+
+
 ### IntelliJ IDEA ###
 .idea
 *.iws
