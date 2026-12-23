@@ -1,0 +1,44 @@
+package in.food.swiggyCloneBackend.service;
+
+import in.food.swiggyCloneBackend.dto.LoginRequest;
+import in.food.swiggyCloneBackend.dto.LoginResponse;
+import in.food.swiggyCloneBackend.entity.Admin;
+import in.food.swiggyCloneBackend.enums.AccountStatus;
+import in.food.swiggyCloneBackend.enums.Role;
+import in.food.swiggyCloneBackend.repository.AdminRepository;
+import in.food.swiggyCloneBackend.security.JwtService;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AuthService {
+    private final AdminRepository adminRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+    public AuthService(AdminRepository adminRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+        this.adminRepository = adminRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
+    }
+    public LoginResponse staffLogin(LoginRequest request)
+    {
+        return switch (request.role()){
+            case ADMIN -> adminLogin(request);
+            case OWNER,PARTNER,CUSTOMER -> throw new BadCredentialsException("Invalid Credentials");
+        };
+    }
+
+    private LoginResponse adminLogin(LoginRequest request){
+        Admin admin=adminRepository.findByEmail(request.email())
+                .orElseThrow(()->new BadCredentialsException("Invalid Credentials"));
+        if(admin.getStatus() != AccountStatus.ACTIVE){
+            throw new BadCredentialsException("Invalid Credentials");
+        }
+        if(!passwordEncoder.matches(request.password(),admin.getPasswordHash())){
+            throw new BadCredentialsException("Invalid Credentials");
+        }
+        String token=jwtService.generateToken(admin.getId(), Role.ADMIN);
+        return new LoginResponse(token,Role.ADMIN,admin.getName());
+    }
+}
