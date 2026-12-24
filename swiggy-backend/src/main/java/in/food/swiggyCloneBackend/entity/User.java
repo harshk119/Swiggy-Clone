@@ -1,39 +1,63 @@
 package in.food.swiggyCloneBackend.entity;
 
+import in.food.swiggyCloneBackend.enums.AccountStatus;
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
 
 @Entity
-@Table
+@Table(name = "users")
 public class User {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    private String name;
-
-    @Column(unique = true,nullable = false)
-    private String email;
-
-    @Column(unique = true,nullable = false)
-    private String phone;
+    private Long userId;
 
     @Column(nullable = false)
-    private Boolean isPhoneVerified;
+    private String name;
 
-    @Column(nullable = false,updatable = false)
+    @Column(unique = true)
+    private String email;
+
+    @Column(nullable = false, unique = true)
+    private String phone;
+
+    @Column(name = "is_phone_verified", nullable = false)
+    private boolean phoneVerified = false;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AccountStatus status = AccountStatus.ACTIVE;
+
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    public Long getId() {
-        return id;
+    public User() {
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    @PrePersist
+    public void prePersist() {
+        createdAt = LocalDateTime.now();
+        updatedAt = createdAt;
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public Long getUserId() {
+        return userId;
     }
 
     public String getName() {
@@ -60,27 +84,19 @@ public class User {
         this.phone = phone;
     }
 
-    public Boolean getPhoneVerified() {
-        return isPhoneVerified;
+    public boolean isPhoneVerified() {
+        return phoneVerified;
     }
 
-    public void setPhoneVerified(Boolean phoneVerified) {
-        isPhoneVerified = phoneVerified;
+    public void setPhoneVerified(boolean phoneVerified) {
+        this.phoneVerified = phoneVerified;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
+    public AccountStatus getStatus() {
+        return status;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
+    public void setStatus(AccountStatus status) {
+        this.status = status;
     }
 }
