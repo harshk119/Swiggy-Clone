@@ -18,4 +18,9 @@ public interface RestaurantRepository
             ApprovalStatus approvalStatus);
 
     boolean existsByFssaiLicense(String fssaiLicense);
+
+    boolean existsByFssaiLicenseAndRestaurantIdNot(
+            String fssaiLicense,
+            Long restaurantId
+    );
 }
