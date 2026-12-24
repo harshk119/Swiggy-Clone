@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 public class RestaurantOwner {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long ownerId;
+    private Long ownerId;
 
     @Column(nullable = false)
     private String name;

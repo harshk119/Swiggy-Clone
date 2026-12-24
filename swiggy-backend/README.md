@@ -27,5 +27,9 @@ Customers use OTP-based authentication.
 
 ### Running Seed Data
 
+### JWT_SECRET must be a Base64 string
+generate one with openssl rand -base64 32.
+
+
 Activate the dev Spring profile and configure
 the required environment variables.

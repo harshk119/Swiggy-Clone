@@ -3,9 +3,11 @@ package in.food.swiggyCloneBackend.service;
 import in.food.swiggyCloneBackend.dto.LoginRequest;
 import in.food.swiggyCloneBackend.dto.LoginResponse;
 import in.food.swiggyCloneBackend.entity.Admin;
+import in.food.swiggyCloneBackend.entity.RestaurantOwner;
 import in.food.swiggyCloneBackend.enums.AccountStatus;
 import in.food.swiggyCloneBackend.enums.Role;
 import in.food.swiggyCloneBackend.repository.AdminRepository;
+import in.food.swiggyCloneBackend.repository.RestaurantOwnerRepository;
 import in.food.swiggyCloneBackend.security.JwtService;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,10 +16,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthService {
     private final AdminRepository adminRepository;
+    private final RestaurantOwnerRepository ownerRepository ;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    public AuthService(AdminRepository adminRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(AdminRepository adminRepository,RestaurantOwnerRepository ownerRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.adminRepository = adminRepository;
+        this.ownerRepository= ownerRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -25,7 +29,10 @@ public class AuthService {
     {
         return switch (request.role()){
             case ADMIN -> adminLogin(request);
-            case OWNER,PARTNER,CUSTOMER -> throw new BadCredentialsException("Invalid Credentials");
+
+            case OWNER -> ownerLogin(request);
+
+            case PARTNER,CUSTOMER -> throw new BadCredentialsException("Invalid Credentials");
         };
     }
 
@@ -40,5 +47,37 @@ public class AuthService {
         }
         String token=jwtService.generateToken(admin.getId(), Role.ADMIN);
         return new LoginResponse(token,Role.ADMIN,admin.getName());
+    }
+
+    private LoginResponse ownerLogin(LoginRequest request) {
+
+        RestaurantOwner owner = ownerRepository
+                .findByEmail(request.email())
+                .orElseThrow(() ->
+                        new BadCredentialsException(
+                                "Invalid credentials"
+                        )
+                );
+
+        if (owner.getStatus() != AccountStatus.ACTIVE
+                || !passwordEncoder.matches(
+                request.password(),
+                owner.getPasswordHash())) {
+
+            throw new BadCredentialsException(
+                    "Invalid credentials"
+            );
+        }
+
+        String token = jwtService.generateToken(
+                owner.getOwnerId(),
+                Role.OWNER
+        );
+
+        return new LoginResponse(
+                token,
+                Role.OWNER,
+                owner.getName()
+        );
     }
 }

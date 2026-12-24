@@ -4,6 +4,7 @@ import in.food.swiggyCloneBackend.enums.AccountStatus;
 import in.food.swiggyCloneBackend.enums.Role;
 import in.food.swiggyCloneBackend.repository.AdminRepository;
 
+import in.food.swiggyCloneBackend.repository.RestaurantOwnerRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,13 +24,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final AdminRepository adminRepository;
+    private final RestaurantOwnerRepository ownerRepository;
 
     public JwtAuthFilter(
             JwtService jwtService,
-            AdminRepository adminRepository) {
+            AdminRepository adminRepository,
+            RestaurantOwnerRepository ownerRepository) {
 
         this.jwtService = jwtService;
         this.adminRepository = adminRepository;
+        this.ownerRepository = ownerRepository;
     }
 
     @Override
@@ -85,7 +89,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                             == AccountStatus.ACTIVE)
                     .orElse(false);
 
-            case OWNER, PARTNER, CUSTOMER -> false;
+            case OWNER -> ownerRepository
+                    .findById(userId)
+                    .map(owner ->
+                            owner.getStatus() == AccountStatus.ACTIVE)
+                    .orElse(false);
+
+            case  PARTNER, CUSTOMER -> false;
         };
     }
 }
