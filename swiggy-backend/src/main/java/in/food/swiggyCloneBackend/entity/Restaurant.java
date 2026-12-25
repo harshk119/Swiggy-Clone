@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 public class Restaurant {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name="restaurant_Id")
     private Long restaurantId;
 
     @OneToOne(fetch = FetchType.LAZY,optional = false)
