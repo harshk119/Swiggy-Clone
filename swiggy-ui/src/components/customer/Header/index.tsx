@@ -59,7 +59,10 @@ export default function Header({
           <MobileActionButtons />
 
           {/* Desktop Navigation */}
-          <DesktopNav items={menuItems} onSignInClick={() => setLoginOpen(true)} />
+          <DesktopNav
+            items={menuItems}
+            onSignInClick={() => setLoginOpen(true)}
+          />
         </Toolbar>
       </AppBar>
 

@@ -1,7 +1,7 @@
 import { Routes, Route } from "react-router-dom";
-import Home from "./pages/Home/index";
-import Search from "./pages/Search/index";
-import Help from "./pages/Help/index";
+import Home from "./pages/customer/Home/index";
+import Search from "./pages/customer/Search/index";
+import Help from "./pages/customer/Help/index";
 function App() {
   return (
     <Routes>

@@ -1,4 +1,4 @@
-import Header from "../../components/Header";
+import Header from "../../../components/customer/Header";
 import {
   Box,
   Typography,
@@ -10,7 +10,7 @@ import {
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useState, useEffect } from "react";
-import { faqData } from "../Help/type";
+import { faqData } from "./type";
 export default function Help() {
   const [activeTab, setActiveTab] = useState<string>("partner-onboarding");
   const [isBgWhite, setIsBgWhite] = useState<boolean>(false);
