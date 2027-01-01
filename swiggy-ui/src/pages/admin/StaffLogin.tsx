@@ -31,7 +31,7 @@ export default function StaffLogin() {
     setLoading(true);
 
     try {
-      const response = await adminLogin(email, password);
+      const response = await adminLogin(email, password,"ADMIN");
 
       if (response.role !== "ADMIN") {
         throw new Error("Admin access required");

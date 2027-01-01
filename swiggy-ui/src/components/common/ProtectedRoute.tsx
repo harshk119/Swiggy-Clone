@@ -11,7 +11,12 @@ export default function ProtectedRoute({ allowedRole }: ProtectedRouteProps) {
   const { token, role } = useAuth();
 
   if (!token || role !== allowedRole) {
-    return <Navigate to="/staff/login" replace />;
+    return (
+      <Navigate
+        to={allowedRole === "OWNER" ? "/owner/login" : "/staff/login"}
+        replace
+      />
+    );
   }
 
   return <Outlet />;

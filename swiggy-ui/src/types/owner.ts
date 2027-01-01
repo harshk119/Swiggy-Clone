@@ -34,8 +34,8 @@ export interface RestaurantForm {
   city: string;
   state: string;
   pincode: string;
-  latitude: number | null;
-  longitude: number | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface MenuItem {
